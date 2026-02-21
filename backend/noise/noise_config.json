@@ -1,0 +1,76 @@
+{
+  "noise_models": [
+    {
+      "type": "t1_relaxation",
+      "class": "noise.t1_relaxation.T1Relaxation",
+      "enabled": true,
+      "description": "Energy decay from excited state |1⟩ to ground state |0⟩. Models amplitude damping with exponential decay characterized by time constant T1.",
+      "parameters": {
+        "T1": {
+          "type": "float",
+          "unit": "microseconds",
+          "range": [1.0, 1000.0],
+          "default": 50.0,
+          "description": "Energy relaxation time constant"
+        }
+      }
+    },
+    {
+      "type": "t2_dephasing",
+      "class": "noise.t2_dephasing.T2Dephasing",
+      "enabled": true,
+      "description": "Phase coherence loss without energy exchange. Models pure dephasing with exponential decay characterized by time constant T2.",
+      "parameters": {
+        "T2": {
+          "type": "float",
+          "unit": "microseconds",
+          "range": [0.5, 1000.0],
+          "default": 30.0,
+          "description": "Phase coherence time constant (must satisfy T2 ≤ 2×T1)"
+        }
+      }
+    },
+    {
+      "type": "depolarizing_noise",
+      "class": "noise.depolarizing_noise.DepolarizingNoise",
+      "enabled": true,
+      "description": "Random Pauli errors (X, Y, Z) applied with uniform probability. Models symmetric quantum errors that mix the state toward the maximally mixed state.",
+      "parameters": {
+        "depolarizing_rate": {
+          "type": "float",
+          "unit": "probability",
+          "range": [0.0, 0.1],
+          "default": 0.01,
+          "description": "Probability of Pauli error per time step"
+        }
+      }
+    },
+    {
+      "type": "readout_error",
+      "class": "noise.readout_error.ReadoutError",
+      "enabled": true,
+      "description": "Measurement outcome errors. Models imperfect quantum measurement devices that can incorrectly report the measured state.",
+      "parameters": {
+        "readout_error": {
+          "type": "float",
+          "unit": "probability",
+          "range": [0.0, 0.2],
+          "default": 0.05,
+          "description": "Probability of measurement outcome flip"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "version": "1.0",
+    "description": "Q-FRAG Quantum Fragility Simulator - Noise Model Configuration",
+    "last_updated": "2024",
+    "notes": [
+      "This configuration defines the available noise models for the Q-FRAG simulator.",
+      "Each noise model can be enabled/disabled via the 'enabled' flag.",
+      "The 'class' field must point to a valid Python class that inherits from NoiseModel.",
+      "Parameter ranges are enforced by the UI and API validation layers.",
+      "For educational purposes, noise models use simplified physics approximations."
+    ]
+  }
+}

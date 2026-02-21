@@ -1,0 +1,165 @@
+/**
+ * Styles for NoiseControlPanel component
+ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e0e0ff;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 0.75rem;
+}
+
+.parameterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.parameterLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: #e0e0ff;
+  font-weight: 500;
+}
+
+.parameterName {
+  font-family: 'Courier New', monospace;
+  color: rgba(224, 224, 255, 0.9);
+}
+
+.parameterValue {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  color: rgba(150, 200, 255, 1);
+  background: rgba(100, 100, 255, 0.2);
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid rgba(100, 100, 255, 0.3);
+  min-width: 80px;
+  text-align: center;
+}
+
+.slider {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(100, 100, 255, 0.2);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(100, 150, 255, 0.9);
+  cursor: pointer;
+  border: 2px solid rgba(150, 200, 255, 0.8);
+  transition: all 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  background: rgba(100, 150, 255, 1);
+  transform: scale(1.2);
+  box-shadow: 0 0 8px rgba(100, 150, 255, 0.6);
+}
+
+.slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(100, 150, 255, 0.9);
+  cursor: pointer;
+  border: 2px solid rgba(150, 200, 255, 0.8);
+  transition: all 0.2s ease;
+}
+
+.slider::-moz-range-thumb:hover {
+  background: rgba(100, 150, 255, 1);
+  transform: scale(1.2);
+  box-shadow: 0 0 8px rgba(100, 150, 255, 0.6);
+}
+
+.slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.slider:disabled::-webkit-slider-thumb {
+  cursor: not-allowed;
+}
+
+.slider:disabled::-moz-range-thumb {
+  cursor: not-allowed;
+}
+
+.sliderTicks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: rgba(224, 224, 255, 0.5);
+  padding: 0 0.25rem;
+  font-family: 'Courier New', monospace;
+}
+
+/* Warning styles */
+.warningsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: rgba(255, 200, 0, 0.1);
+  border: 1px solid rgba(255, 200, 0, 0.3);
+  border-radius: 6px;
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.warningIcon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.warningText {
+  font-size: 0.85rem;
+  color: rgba(255, 220, 100, 1);
+  line-height: 1.4;
+  flex: 1;
+}
