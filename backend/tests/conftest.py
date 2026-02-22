@@ -27,5 +27,10 @@ def flask_app():
 @pytest.fixture
 def client(flask_app):
     """Create a test client for the Flask app."""
+    # Reset rate limiter before each test
+    from api.rate_limiter import get_rate_limiter
+    rate_limiter = get_rate_limiter()
+    rate_limiter.requests.clear()
+    
     with flask_app.test_client() as client:
         yield client

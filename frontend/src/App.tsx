@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import styles from './App.module.css';
 import type { SimulatorState, NoiseParameters, QuantumState, StateType, CustomStateParams } from './types';
 import { BlochSphereRenderer } from './components/BlochSphereRenderer';
@@ -7,35 +7,109 @@ import { NoiseControlPanel } from './components/NoiseControlPanel';
 import { SimulationControls } from './components/SimulationControls';
 import { ClassicalComparisonPanel } from './components/ClassicalComparisonPanel';
 import { DemoMode } from './components/DemoMode';
+import AccuracyInfoPanel from './components/AccuracyInfoPanel';
 import { initializeState, evolveState, exportConfiguration, importConfiguration } from './services/api';
+import {
+  saveNoiseParams,
+  loadNoiseParams,
+  saveTimeScale,
+  loadTimeScale,
+  saveShowComparison,
+  loadShowComparison,
+  saveInitialState,
+  loadInitialState,
+} from './utils/localStorage';
 
-// Initial state values
+// Initial state values with realistic noise for educational visualization
 const initialNoiseParams: NoiseParameters = {
-  T1: 50.0,
-  T2: 30.0,
-  depolarizingRate: 0.01,
+  T1: 100.0,  // Increased from 20.0 for slower decoherence
+  T2: 50.0,   // Increased from 10.0 for slower dephasing (T2 ≤ 2*T1)
+  depolarizingRate: 0.005,  // Reduced from 0.02
   readoutError: 0.05,
 };
 
 const initialQuantumState: QuantumState = {
-  alpha: { real: 1.0, imag: 0.0 },
-  beta: { real: 0.0, imag: 0.0 },
+  alpha: { real: 0.7071067811865476, imag: 0.0 },  // |+⟩ state for visible decoherence
+  beta: { real: 0.7071067811865476, imag: 0.0 },
   coherence: 1.0,
   timestamp: 0.0,
 };
 
 function App() {
-  // State management
-  const [quantumState, setQuantumState] = useState<QuantumState>(initialQuantumState);
-  const [blochCoords, setBlochCoords] = useState({ x: 0, y: 0, z: 1 });
-  const [noiseParams, setNoiseParams] = useState<NoiseParameters>(initialNoiseParams);
+  // Load persisted state from localStorage on mount
+  const loadedNoiseParams = loadNoiseParams();
+  const loadedTimeScale = loadTimeScale();
+  const loadedShowComparison = loadShowComparison();
+  const loadedInitialState = loadInitialState();
+
+  // State management with localStorage persistence
+  const [quantumState, setQuantumState] = useState<QuantumState>(
+    loadedInitialState || initialQuantumState
+  );
+  const [blochCoords, setBlochCoords] = useState(() => {
+    // Calculate initial Bloch coordinates from loaded or default state
+    const state = loadedInitialState || initialQuantumState;
+    const alpha = state.alpha;
+    const beta = state.beta;
+    const x = 2 * (alpha.real * beta.real + alpha.imag * beta.imag);
+    const y = 2 * (alpha.imag * beta.real - alpha.real * beta.imag);
+    const z = alpha.real * alpha.real + alpha.imag * alpha.imag - 
+              beta.real * beta.real - beta.imag * beta.imag;
+    return { x, y, z };
+  });
+  const [noiseParams, setNoiseParams] = useState<NoiseParameters>(
+    loadedNoiseParams || initialNoiseParams
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [timeScale, setTimeScale] = useState(1.0);
-  const [initialState, setInitialState] = useState<QuantumState>(initialQuantumState);
-  const [showComparison, setShowComparison] = useState(true);
+  const [timeScale, setTimeScale] = useState(loadedTimeScale ?? 1.0);
+  const [initialState, setInitialState] = useState<QuantumState>(
+    loadedInitialState || initialQuantumState
+  );
+  const [showComparison, setShowComparison] = useState(loadedShowComparison ?? true);
   const [isDemoMode, setIsDemoMode] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [showAccuracyInfo, setShowAccuracyInfo] = useState(false);
+  const [completionStats, setCompletionStats] = useState({
+    finalTime: 0,
+    initialCoherence: 1.0,
+    finalCoherence: 0,
+    stateType: '|+⟩'
+  });
+
+  // Use ref to track latest state for the interval callback
+  const quantumStateRef = useRef(quantumState);
+  const noiseParamsRef = useRef(noiseParams);
+  
+  // Update refs when state changes
+  useEffect(() => {
+    quantumStateRef.current = quantumState;
+  }, [quantumState]);
+  
+  useEffect(() => {
+    noiseParamsRef.current = noiseParams;
+  }, [noiseParams]);
+
+  // Persist noise parameters to localStorage whenever they change
+  useEffect(() => {
+    saveNoiseParams(noiseParams);
+  }, [noiseParams]);
+
+  // Persist time scale to localStorage whenever it changes
+  useEffect(() => {
+    saveTimeScale(timeScale);
+  }, [timeScale]);
+
+  // Persist show comparison toggle to localStorage whenever it changes
+  useEffect(() => {
+    saveShowComparison(showComparison);
+  }, [showComparison]);
+
+  // Persist initial state to localStorage whenever it changes (optional)
+  useEffect(() => {
+    saveInitialState(initialState);
+  }, [initialState]);
 
   // Keeping the initial state definitions for reference
   const _initialState: SimulatorState = {
@@ -266,6 +340,7 @@ function App() {
   /**
    * Simulation loop - evolves quantum state when playing
    * Implements Requirements 2.1, 2.2, 2.5
+   * Optimized for smooth animation and visible decoherence
    */
   useEffect(() => {
     if (!isPlaying) {
@@ -273,29 +348,51 @@ function App() {
     }
 
     // Calculate interval based on time scale
-    // Base update rate: 100ms (10 updates per second)
+    // Base update rate: 100ms (10 updates per second) for smooth animation
     // Adjusted by timeScale: faster timeScale = shorter interval
     const updateInterval = 100 / timeScale;
 
     const intervalId = setInterval(async () => {
       try {
-        // Call the evolve API endpoint
+        // Use refs to get latest state without causing re-renders
         const response = await evolveState({
-          current_state: quantumState,
+          current_state: quantumStateRef.current,
           noise_params: {
-            T1: noiseParams.T1,
-            T2: noiseParams.T2,
-            depolarizing_rate: noiseParams.depolarizingRate,
-            readout_error: noiseParams.readoutError,
+            T1: noiseParamsRef.current.T1,
+            T2: noiseParamsRef.current.T2,
+            depolarizing_rate: noiseParamsRef.current.depolarizingRate,
+            readout_error: noiseParamsRef.current.readoutError,
           },
-          num_steps: 1, // Evolve one time step at a time for smooth animation
+          num_steps: 1, // Evolve 1 step at a time for smoother animation
         });
 
-        // Update quantum state with the evolved state
-        setQuantumState(response.final_state);
+        // Check if coherence is getting too low (< 5%) - simulation complete
+        if (response.final_state.coherence < 0.05) {
+          // Stop the simulation
+          setIsPlaying(false);
+          
+          // Store completion statistics
+          setCompletionStats({
+            finalTime: response.final_state.timestamp,
+            initialCoherence: 1.0,
+            finalCoherence: response.final_state.coherence,
+            stateType: '|+⟩' // You can track this from initial state
+          });
+          
+          // Show completion modal
+          setShowCompletionModal(true);
+        } else {
+          // Update quantum state with the evolved state
+          setQuantumState(response.final_state);
+          
+          // Update Bloch sphere coordinates
+          setBlochCoords(response.bloch_coords);
+        }
         
-        // Update Bloch sphere coordinates
-        setBlochCoords(response.bloch_coords);
+        // Clear any previous errors
+        if (error) {
+          setError(null);
+        }
       } catch (err) {
         // Handle evolution errors
         const errorMessage = err instanceof Error ? err.message : 'Failed to evolve state';
@@ -311,14 +408,22 @@ function App() {
     return () => {
       clearInterval(intervalId);
     };
-  }, [isPlaying, timeScale, quantumState, noiseParams]); // Re-run effect when these change
+  }, [isPlaying, timeScale, error, initialState]); // Only depend on isPlaying and timeScale
 
   return (
     <div className={styles.app}>
       <header className={styles.header}>
         <h1 className={styles.title}>Q-FRAG - Quantum Fragility Simulator</h1>
-        <p className={styles.subtitle}>Interactive quantum decoherence visualization</p>
+        <p className={styles.subtitle}>Watch quantum states decohere and auto-reset for continuous visualization</p>
         <div className={styles.headerButtons}>
+          <button 
+            className={styles.infoButton}
+            onClick={() => setShowAccuracyInfo(true)}
+            aria-label="About accuracy and limitations"
+            title="Learn about Q-FRAG's accuracy and when to use production simulators"
+          >
+            ℹ️ Accuracy Info
+          </button>
           <button 
             className={styles.demoButton}
             onClick={handleToggleDemoMode}
@@ -448,6 +553,83 @@ function App() {
           <ClassicalComparisonPanel quantumState={quantumState} enabled={showComparison} />
         </aside>
       </main>
+
+      {/* Accuracy Info Panel */}
+      <AccuracyInfoPanel 
+        isOpen={showAccuracyInfo}
+        onClose={() => setShowAccuracyInfo(false)}
+      />
+
+      {/* Completion Modal */}
+      {showCompletionModal && (
+        <div className={styles.modalOverlay} onClick={() => setShowCompletionModal(false)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <h2 className={styles.modalTitle}>🎉 Simulation Complete!</h2>
+            
+            <div className={styles.modalStats}>
+              <div className={styles.statRow}>
+                <span className={styles.statLabel}>Total Time:</span>
+                <span className={styles.statValue}>{completionStats.finalTime.toFixed(2)} μs</span>
+              </div>
+              <div className={styles.statRow}>
+                <span className={styles.statLabel}>Initial State:</span>
+                <span className={styles.statValue}>{completionStats.stateType}</span>
+              </div>
+              <div className={styles.statRow}>
+                <span className={styles.statLabel}>Initial Coherence:</span>
+                <span className={styles.statValue}>{(completionStats.initialCoherence * 100).toFixed(1)}%</span>
+              </div>
+              <div className={styles.statRow}>
+                <span className={styles.statLabel}>Final Coherence:</span>
+                <span className={styles.statValue}>{(completionStats.finalCoherence * 100).toFixed(2)}%</span>
+              </div>
+            </div>
+
+            <div className={styles.modalExplanation}>
+              <h3>What Happened?</h3>
+              <p>
+                Your quantum state started as a pure superposition <strong>{completionStats.stateType}</strong> with 100% coherence.
+                Due to environmental noise (T1 relaxation and T2 dephasing), the quantum information gradually leaked into the environment.
+              </p>
+              <p>
+                After <strong>{completionStats.finalTime.toFixed(2)} microseconds</strong>, the coherence dropped to nearly zero,
+                meaning the quantum state has become a classical mixture. This process is called <strong>quantum decoherence</strong> - 
+                the fundamental reason why we don't see quantum effects in everyday life!
+              </p>
+              <p>
+                <strong>Key Insight:</strong> Quantum computers must operate faster than this decoherence time to perform useful computations.
+                That's why maintaining low-noise environments and fast gate operations are critical for quantum computing.
+              </p>
+            </div>
+
+            <div className={styles.modalButtons}>
+              <button 
+                className={styles.modalButton}
+                onClick={() => {
+                  setShowCompletionModal(false);
+                  // Reset to initial state
+                  setQuantumState(initialState);
+                  const alpha = initialState.alpha;
+                  const beta = initialState.beta;
+                  const x = 2 * (alpha.real * beta.real + alpha.imag * beta.imag);
+                  const y = 2 * (alpha.imag * beta.real - alpha.real * beta.imag);
+                  const z = alpha.real * alpha.real + alpha.imag * alpha.imag - 
+                            beta.real * beta.real - beta.imag * beta.imag;
+                  setBlochCoords({ x, y, z });
+                }}
+              >
+                Reset & Run Again
+              </button>
+              <button 
+                className={styles.modalButtonSecondary}
+                onClick={() => setShowCompletionModal(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

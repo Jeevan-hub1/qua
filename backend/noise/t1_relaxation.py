@@ -293,8 +293,8 @@ class T1Relaxation(NoiseModel):
         
         # Update coherence metric
         # T1 relaxation causes coherence decay with time constant 2*T1
-        # This reflects the fact that T1 contributes to both energy decay
-        # and dephasing: 1/T2 = 1/(2*T1) + 1/T_φ
+        # This reflects the fact that T1 contributes to dephasing
+        # The relationship: 1/T2 = 1/(2*T1) + 1/T_φ
         coherence_decay_factor = np.exp(-dt / (2.0 * T1))
         new_state.coherence *= coherence_decay_factor
         

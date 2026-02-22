@@ -130,7 +130,8 @@ class RateLimiter:
 
 
 # Global rate limiter instance
-_rate_limiter = RateLimiter(max_requests=100, window_seconds=60)
+# Increased to 2000 requests per minute to support continuous simulation at 20 fps
+_rate_limiter = RateLimiter(max_requests=2000, window_seconds=60)
 
 
 def rate_limit(f):

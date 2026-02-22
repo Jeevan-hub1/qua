@@ -310,8 +310,8 @@ class TestEvolveEndpointValidation:
         
         assert response.status_code == 200
         assert 'final_state' in response.json
-        assert 'bloch_coords' in response.json
         assert 'computation_time_ms' in response.json
+        # bloch_coords is optional now (only included if include_bloch_coords=true)
 
 
 class TestMeasureEndpointValidation:

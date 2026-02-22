@@ -23,6 +23,7 @@ Physical Parameterization:
 import numpy as np
 from typing import Dict, Optional
 from models.quantum_state import QuantumState
+from app.state_cache import get_cached_state, cache_state
 
 
 def initialize_state(
@@ -90,9 +91,34 @@ def initialize_state(
     # Extract optional parameters
     coherence = 1.0
     timestamp = 0.0
+    theta = None
+    phi = None
+    
     if custom_params:
         coherence = custom_params.get('coherence', 1.0)
         timestamp = custom_params.get('timestamp', 0.0)
+        if state_type == 'custom':
+            theta = custom_params.get('theta')
+            phi = custom_params.get('phi')
+    
+    # For custom states, validate params before checking cache
+    if state_type == 'custom':
+        if not custom_params:
+            raise ValueError(
+                "custom_params required for custom state initialization. "
+                "Must include 'theta' and 'phi' keys."
+            )
+        
+        if theta is None or phi is None:
+            raise ValueError(
+                "custom_params must include both 'theta' and 'phi' for "
+                "custom state initialization."
+            )
+    
+    # Try to get from cache first
+    cached_state = get_cached_state(state_type, theta, phi, coherence, timestamp)
+    if cached_state is not None:
+        return cached_state
     
     # Initialize based on state type
     if state_type in ['|0>', '0', 'zero']:
@@ -117,21 +143,7 @@ def initialize_state(
     
     elif state_type == 'custom':
         # Custom state with theta and phi parameters
-        if not custom_params:
-            raise ValueError(
-                "custom_params required for custom state initialization. "
-                "Must include 'theta' and 'phi' keys."
-            )
-        
-        if 'theta' not in custom_params or 'phi' not in custom_params:
-            raise ValueError(
-                "custom_params must include both 'theta' and 'phi' for "
-                "custom state initialization."
-            )
-        
-        # Extract and validate parameters
-        theta = custom_params['theta']
-        phi = custom_params['phi']
+        # (params already validated above)
         
         # Clamp theta to [0, π]
         theta = np.clip(theta, 0.0, np.pi)
@@ -158,6 +170,9 @@ def initialize_state(
         timestamp=timestamp
     )
     state.normalize()
+    
+    # Cache the state for future use
+    cache_state(state, state_type, theta, phi)
     
     return state
 

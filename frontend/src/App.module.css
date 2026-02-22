@@ -30,6 +30,7 @@
   align-items: center;
 }
 
+.infoButton,
 .demoButton,
 .exportButton,
 .importButton {
@@ -43,6 +44,11 @@
   font-weight: 600;
   transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.infoButton {
+  background: linear-gradient(135deg, #4a9eff 0%, #3182ce 100%);
+  box-shadow: 0 4px 12px rgba(74, 158, 255, 0.3);
 }
 
 .exportButton {
@@ -61,11 +67,16 @@
   cursor: pointer;
 }
 
+.infoButton:hover,
 .demoButton:hover,
 .exportButton:hover,
 .importButton:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+}
+
+.infoButton:hover {
+  box-shadow: 0 6px 16px rgba(74, 158, 255, 0.4);
 }
 
 .exportButton:hover {
@@ -76,6 +87,7 @@
   box-shadow: 0 6px 16px rgba(66, 153, 225, 0.4);
 }
 
+.infoButton:active,
 .demoButton:active,
 .exportButton:active,
 .importButton:active {
@@ -295,4 +307,160 @@
 
 .toggleLabel:hover .toggleText {
   color: #e0e0e0;
+}
+
+/* Completion Modal Styles */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+.modalContent {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 2px solid #667eea;
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 600px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modalTitle {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+}
+
+.modalStats {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(102, 126, 234, 0.3);
+}
+
+.statRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.statRow:last-child {
+  border-bottom: none;
+}
+
+.statLabel {
+  font-size: 1rem;
+  color: rgba(224, 224, 255, 0.8);
+  font-weight: 500;
+}
+
+.statValue {
+  font-size: 1.1rem;
+  font-family: 'Courier New', monospace;
+  color: #667eea;
+  font-weight: 700;
+}
+
+.modalExplanation {
+  background: rgba(102, 126, 234, 0.1);
+  border-left: 4px solid #667eea;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.modalExplanation h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+  color: #e0e0ff;
+  font-weight: 600;
+}
+
+.modalExplanation p {
+  margin: 0 0 1rem 0;
+  line-height: 1.6;
+  color: rgba(224, 224, 255, 0.9);
+  font-size: 0.95rem;
+}
+
+.modalExplanation p:last-child {
+  margin-bottom: 0;
+}
+
+.modalExplanation strong {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.modalButton,
+.modalButtonSecondary {
+  padding: 0.875rem 2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modalButton {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.modalButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+}
+
+.modalButtonSecondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e0ff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.modalButtonSecondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.modalButton:active,
+.modalButtonSecondary:active {
+  transform: translateY(0);
 }

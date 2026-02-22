@@ -10,7 +10,7 @@
  * Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './SimulationControls.module.css';
 
 export interface SimulationControlsProps {
@@ -50,6 +50,11 @@ export function SimulationControls({
   // Local state for slider to enable smooth dragging
   const [localTimeScale, setLocalTimeScale] = useState(timeScale);
 
+  // Sync local state with prop when it changes externally
+  useEffect(() => {
+    setLocalTimeScale(timeScale);
+  }, [timeScale]);
+
   /**
    * Handle time scale slider change
    * Uses logarithmic scale for better control across wide range (0.1× to 10×)
@@ -61,10 +66,12 @@ export function SimulationControls({
     const logScale = (sliderValue / 50) - 1; // Maps 0-100 to -1 to 1
     const scale = Math.pow(10, logScale); // 10^(-1) = 0.1, 10^1 = 10
     setLocalTimeScale(scale);
+    // Immediately apply the change for real-time feedback
+    onTimeScaleChange(scale);
   };
 
   /**
-   * Handle slider release - commit the change
+   * Handle slider release - commit the change (now redundant but kept for compatibility)
    */
   const handleTimeScaleCommit = () => {
     onTimeScaleChange(localTimeScale);

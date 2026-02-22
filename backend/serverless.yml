@@ -1,0 +1,70 @@
+service: qfrag-backend
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.9
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 30
+  
+  environment:
+    STAGE: ${self:provider.stage}
+    FLASK_ENV: production
+    CORS_ORIGINS: ${self:custom.corsOrigins.${self:provider.stage}}
+    RATE_LIMIT: 100
+    CACHE_SIZE: 1000
+  
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: '*'
+
+custom:
+  corsOrigins:
+    dev: 'http://localhost:5173'
+    staging: 'https://staging.qfrag.example.com'
+    production: 'https://qfrag.example.com'
+  
+  pythonRequirements:
+    dockerizePip: true
+    layer: true
+
+functions:
+  api:
+    handler: wsgi_handler.handler
+    events:
+      - http:
+          path: /{proxy+}
+          method: ANY
+          cors:
+            origin: ${self:custom.corsOrigins.${self:provider.stage}}
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+            allowCredentials: false
+    layers:
+      - Ref: PythonRequirementsLambdaLayer
+
+plugins:
+  - serverless-python-requirements
+  - serverless-wsgi
+
+package:
+  exclude:
+    - node_modules/**
+    - venv/**
+    - .pytest_cache/**
+    - tests/**
+    - '*.pyc'
+    - __pycache__/**

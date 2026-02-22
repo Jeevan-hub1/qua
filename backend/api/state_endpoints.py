@@ -18,6 +18,7 @@ import time
 from app.state_initialization import initialize_state, format_braket_notation
 from app.time_evolution_engine import TimeEvolutionEngine
 from app.configuration import export_configuration
+from app.state_cache import get_cache_stats
 from models.quantum_state import QuantumState
 from noise.t1_relaxation import T1Relaxation
 from noise.t2_dephasing import T2Dephasing
@@ -456,7 +457,7 @@ def evolve():
                 "coherence": float,
                 "timestamp": float
             },
-            "bloch_coords": {
+            "bloch_coords": {               // Optional: only if include_bloch_coords=true
                 "x": float,
                 "y": float,
                 "z": float
@@ -471,6 +472,12 @@ def evolve():
             ],
             "computation_time_ms": float        // Time taken for computation
         }
+    
+    Note:
+        - bloch_coords is optional to reduce payload size (~40 bytes savings)
+        - Frontend can compute Bloch coordinates from state using:
+          x = 2 * Re(α* β), y = 2 * Im(α* β), z = |α|² - |β|²
+        - Set include_bloch_coords=true in request to receive pre-computed coordinates
     
     Error Response (JSON):
         {
@@ -642,22 +649,24 @@ def evolve():
                     "coherence": float(state.coherence)
                 })
         
-        # Get final Bloch coordinates
-        x, y, z = state.to_bloch_vector()
-        
         # Calculate computation time
         computation_time_ms = (time.time() - start_time) * 1000
         
         # Build response
         response = {
             "final_state": _serialize_state(state),
-            "bloch_coords": {
+            "computation_time_ms": float(computation_time_ms)
+        }
+        
+        # Include bloch_coords only if explicitly requested (for backward compatibility)
+        include_bloch = data.get('include_bloch_coords', False)
+        if include_bloch:
+            x, y, z = state.to_bloch_vector()
+            response["bloch_coords"] = {
                 "x": float(x),
                 "y": float(y),
                 "z": float(z)
-            },
-            "computation_time_ms": float(computation_time_ms)
-        }
+            }
         
         # Add trajectory if requested
         if return_trajectory:
@@ -1049,3 +1058,37 @@ def export():
             "error": "Internal server error",
             "details": str(e)
         }), 500
+
+
+@state_bp.route('/cache/stats', methods=['GET'])
+def cache_stats():
+    """
+    Get cache statistics for performance monitoring.
+    
+    This endpoint provides information about the state cache performance,
+    including hit rates and cache size. Useful for monitoring and debugging.
+    
+    Response (JSON):
+        {
+            "hits": int,            // Number of cache hits
+            "misses": int,          // Number of cache misses
+            "size": int,            // Current cache size
+            "max_size": int,        // Maximum cache capacity
+            "hit_rate": float       // Cache hit rate (0.0 to 1.0)
+        }
+    
+    Status Codes:
+        200: Success
+    
+    Example:
+        >>> GET /api/state/cache/stats
+        >>> Response: {
+        ...     "hits": 150,
+        ...     "misses": 50,
+        ...     "size": 25,
+        ...     "max_size": 100,
+        ...     "hit_rate": 0.75
+        ... }
+    """
+    stats = get_cache_stats()
+    return jsonify(stats), 200

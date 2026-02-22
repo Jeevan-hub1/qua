@@ -13,13 +13,18 @@ interface BlochSphereRendererProps {
 
 /**
  * Bloch Sphere component that renders the sphere geometry and axes
+ * Optimized for performance with reduced geometry complexity
  */
 function BlochSphere() {
+  // Use lower segment count for better performance (16x16 instead of 32x32)
+  // This reduces vertices from ~1024 to ~256 while maintaining visual quality
+  const sphereSegments = 16;
+  
   return (
     <>
       {/* Main Bloch sphere */}
       <mesh>
-        <sphereGeometry args={[1, 32, 32]} />
+        <sphereGeometry args={[1, sphereSegments, sphereSegments]} />
         <meshPhongMaterial
           color="#4a90e2"
           transparent
@@ -30,7 +35,7 @@ function BlochSphere() {
 
       {/* Wireframe overlay for better visibility */}
       <mesh>
-        <sphereGeometry args={[1, 32, 32]} />
+        <sphereGeometry args={[1, sphereSegments, sphereSegments]} />
         <meshBasicMaterial
           color="#ffffff"
           wireframe
@@ -127,6 +132,7 @@ function BlochSphere() {
  * - Color coding based on coherence (bright blue → gray)
  * - Automatic scaling for decoherence (arrow shrinks toward center)
  * - Animation speed: ~200ms transition time
+ * - Optimized to reduce unnecessary computations
  */
 function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; coherence: number }) {
   const arrowRef = useRef<THREE.ArrowHelper>(null);
@@ -139,6 +145,12 @@ function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; 
   
   // Target values (from props)
   const targetRef = useRef({ x, y, z, coherence });
+  
+  // Reusable objects to avoid allocations in animation loop
+  const directionRef = useRef(new THREE.Vector3());
+  const colorRef = useRef(new THREE.Color());
+  const grayColor = useRef(new THREE.Color(0x808080));
+  const blueColor = useRef(new THREE.Color(0x00bfff));
   
   // Update targets when props change
   useEffect(() => {
@@ -159,7 +171,8 @@ function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; 
     
     // Update arrow visualization
     if (arrowRef.current) {
-      const direction = new THREE.Vector3(currentX, currentY, currentZ);
+      const direction = directionRef.current;
+      direction.set(currentX, currentY, currentZ);
       const length = direction.length();
       
       if (length > 0.001) {
@@ -176,13 +189,13 @@ function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; 
         );
         
         // Color based on coherence: bright blue (high) → gray (low)
-        const color = new THREE.Color();
-        color.lerpColors(
-          new THREE.Color(0x808080), // gray for low coherence
-          new THREE.Color(0x00bfff), // bright blue for high coherence
+        // Reuse color object to avoid allocations
+        colorRef.current.lerpColors(
+          grayColor.current,
+          blueColor.current,
           currentCoherence
         );
-        arrowRef.current.setColor(color);
+        arrowRef.current.setColor(colorRef.current);
       } else {
         // Handle maximally mixed state (at origin)
         arrowRef.current.setLength(0.001, 0.0001, 0.0001);
@@ -205,6 +218,32 @@ function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; 
       }
     />
   );
+}
+
+/**
+ * FPS Monitor component that tracks rendering performance
+ */
+function FPSMonitor({ onFPSUpdate }: { onFPSUpdate: (fps: number) => void }) {
+  const frameTimesRef = useRef<number[]>([]);
+  const lastUpdateRef = useRef<number>(0);
+  
+  useFrame((state) => {
+    const now = state.clock.getElapsedTime() * 1000; // Convert to milliseconds
+    frameTimesRef.current.push(now);
+    
+    // Update FPS every 500ms
+    if (now - lastUpdateRef.current > 500) {
+      if (frameTimesRef.current.length > 1) {
+        const timeSpan = frameTimesRef.current[frameTimesRef.current.length - 1] - frameTimesRef.current[0];
+        const fps = Math.round((frameTimesRef.current.length / timeSpan) * 1000);
+        onFPSUpdate(fps);
+      }
+      frameTimesRef.current = [];
+      lastUpdateRef.current = now;
+    }
+  });
+  
+  return null;
 }
 
 /**
@@ -264,6 +303,7 @@ function SceneLighting({ onResetView }: { onResetView: (reset: () => void) => vo
  * - Coherence-based coloring (bright blue → gray)
  * - Decoherence visualization (arrow shrinks toward center)
  * - Lighting for depth perception
+ * - FPS monitoring for performance tracking
  * 
  * Interactive controls:
  * - Mouse/touch rotation: Click and drag to rotate the view
@@ -275,12 +315,17 @@ function SceneLighting({ onResetView }: { onResetView: (reset: () => void) => vo
  * - Visual representation of decoherence as arrow length reduction
  * - Color fading from bright blue (pure) to gray (mixed)
  * 
+ * Performance optimizations:
+ * - Reduced sphere geometry complexity (16x16 segments)
+ * - Reused objects in animation loop to avoid allocations
+ * - FPS monitoring to track rendering performance
+ * 
  * @param x - Bloch sphere x-coordinate [-1, 1]
  * @param y - Bloch sphere y-coordinate [-1, 1]
  * @param z - Bloch sphere z-coordinate [-1, 1]
  * @param coherence - Purity measure [0, 1], affects arrow color and length
  * 
- * Validates: Requirements 6.2, 6.3, 6.4, 6.5, 6.6
+ * Validates: Requirements 6.2, 6.3, 6.4, 6.5, 6.6, 2.2, 11.3
  */
 export const BlochSphereRenderer: React.FC<BlochSphereRendererProps> = ({
   x = 0,
@@ -289,6 +334,7 @@ export const BlochSphereRenderer: React.FC<BlochSphereRendererProps> = ({
   coherence = 1.0,
 }) => {
   const [resetViewFn, setResetViewFn] = useState<(() => void) | null>(null);
+  const [fps, setFps] = useState<number>(60);
   
   return (
     <div style={{ width: '100%', height: '100%', minHeight: '400px', position: 'relative' }}>
@@ -297,11 +343,36 @@ export const BlochSphereRenderer: React.FC<BlochSphereRendererProps> = ({
           position: [2.5, 2.5, 2.5],
           fov: 50,
         }}
+        // Performance optimizations
+        dpr={[1, 2]} // Limit pixel ratio to avoid excessive resolution
+        performance={{ min: 0.5 }} // Allow frame rate to drop to maintain responsiveness
       >
         <SceneLighting onResetView={setResetViewFn} />
         <BlochSphere />
         <StateVector x={x} y={y} z={z} coherence={coherence} />
+        <FPSMonitor onFPSUpdate={setFps} />
       </Canvas>
+      
+      {/* FPS display */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '10px',
+          left: '10px',
+          padding: '8px 12px',
+          backgroundColor: fps >= 30 ? 'rgba(0, 128, 0, 0.8)' : 'rgba(255, 165, 0, 0.8)',
+          color: 'white',
+          borderRadius: '4px',
+          fontSize: '14px',
+          fontWeight: '500',
+          fontFamily: 'monospace',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+          zIndex: 10,
+        }}
+        title="Frames per second - target is 30+ FPS"
+      >
+        FPS: {fps}
+      </div>
       
       {/* Reset view button */}
       <button

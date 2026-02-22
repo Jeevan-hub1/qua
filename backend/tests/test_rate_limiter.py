@@ -196,7 +196,7 @@ class TestRateLimitDecorator:
         """Test that decorator blocks requests exceeding limit."""
         app = Flask(__name__)
         
-        # Create a test endpoint with very low limit
+        # Create a test endpoint with rate limiting (2000 requests/minute)
         @app.route('/test')
         @rate_limit
         def test_endpoint():
@@ -205,10 +205,10 @@ class TestRateLimitDecorator:
         # Create test client
         client = app.test_client()
         
-        # Make many requests to exceed limit (100 requests/minute)
+        # Make many requests to exceed limit (2000 requests/minute)
         # Note: This test may be slow, so we'll just verify the mechanism
         responses = []
-        for _ in range(105):
+        for _ in range(2005):
             response = client.get('/test')
             responses.append(response)
         
@@ -240,8 +240,8 @@ class TestRateLimitDecorator:
         assert 'X-RateLimit-Remaining' in response.headers
         assert 'X-RateLimit-Reset' in response.headers
         
-        # Verify header values are valid
-        assert int(response.headers['X-RateLimit-Limit']) == 100
+        # Verify header values are valid (rate limit is now 2000)
+        assert int(response.headers['X-RateLimit-Limit']) == 2000
         assert int(response.headers['X-RateLimit-Remaining']) >= 0
         assert int(response.headers['X-RateLimit-Reset']) > time.time()
     

@@ -12,6 +12,7 @@ import type {
   MeasurementResponse,
   SimulatorConfig,
 } from '../types';
+import { toBlochVector } from '../utils/quantum';
 
 const API_BASE_URL = '/api';
 const REQUEST_TIMEOUT = 5000; // 5 seconds
@@ -158,7 +159,15 @@ export async function evolveState(request: StateEvolveRequest): Promise<StateEvo
     body: JSON.stringify(request),
   });
 
-  return response.json();
+  const data = await response.json();
+  
+  // Compute Bloch coordinates locally if not provided by backend
+  // This reduces payload size by ~40 bytes per response
+  if (!data.bloch_coords) {
+    data.bloch_coords = toBlochVector(data.final_state);
+  }
+  
+  return data;
 }
 
 /**
