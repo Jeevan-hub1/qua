@@ -13,110 +13,128 @@ interface BlochSphereRendererProps {
 
 /**
  * Bloch Sphere component that renders the sphere geometry and axes
- * Optimized for performance with reduced geometry complexity
+ * Enhanced with better visuals and lighting
  */
 function BlochSphere() {
-  // Use lower segment count for better performance (16x16 instead of 32x32)
-  // This reduces vertices from ~1024 to ~256 while maintaining visual quality
-  const sphereSegments = 16;
+  const sphereSegments = 32; // Increased for smoother appearance
   
   return (
     <>
-      {/* Main Bloch sphere */}
+      {/* Main Bloch sphere with enhanced gradient effect */}
       <mesh>
         <sphereGeometry args={[1, sphereSegments, sphereSegments]} />
         <meshPhongMaterial
-          color="#4a90e2"
+          color="#6ab5f5"
           transparent
-          opacity={0.3}
+          opacity={0.5}
           side={THREE.DoubleSide}
+          shininess={100}
+          specular="#aaddff"
+          emissive="#2a5f8f"
+          emissiveIntensity={0.15}
         />
       </mesh>
 
-      {/* Wireframe overlay for better visibility */}
+      {/* Wireframe overlay with enhanced visibility */}
       <mesh>
         <sphereGeometry args={[1, sphereSegments, sphereSegments]} />
         <meshBasicMaterial
-          color="#ffffff"
+          color="#aaddff"
           wireframe
           transparent
-          opacity={0.1}
+          opacity={0.35}
         />
       </mesh>
 
-      {/* X-axis (red) */}
+      {/* Equator circle for reference */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1, 0.015, 16, 100]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.5} />
+      </mesh>
+
+      {/* X-axis (red/pink) with enhanced visibility */}
       <Line
         points={[
-          [-1.2, 0, 0],
-          [1.2, 0, 0],
+          [-1.3, 0, 0],
+          [1.3, 0, 0],
         ]}
-        color="red"
-        lineWidth={2}
+        color="#ff8888"
+        lineWidth={4}
       />
       <Text
-        position={[1.4, 0, 0]}
-        fontSize={0.15}
-        color="red"
+        position={[1.5, 0, 0]}
+        fontSize={0.25}
+        color="#ff8888"
         anchorX="center"
         anchorY="middle"
+        outlineWidth={0.02}
+        outlineColor="#000000"
       >
         X
       </Text>
 
-      {/* Y-axis (green) */}
+      {/* Y-axis (green) with enhanced visibility */}
       <Line
         points={[
-          [0, -1.2, 0],
-          [0, 1.2, 0],
+          [0, -1.3, 0],
+          [0, 1.3, 0],
         ]}
-        color="green"
-        lineWidth={2}
+        color="#66dd88"
+        lineWidth={4}
       />
       <Text
-        position={[0, 1.4, 0]}
-        fontSize={0.15}
-        color="green"
+        position={[0, 1.5, 0]}
+        fontSize={0.25}
+        color="#66dd88"
         anchorX="center"
         anchorY="middle"
+        outlineWidth={0.02}
+        outlineColor="#000000"
       >
         Y
       </Text>
 
-      {/* Z-axis (blue) */}
+      {/* Z-axis (blue) with enhanced visibility */}
       <Line
         points={[
-          [0, 0, -1.2],
-          [0, 0, 1.2],
+          [0, 0, -1.3],
+          [0, 0, 1.3],
         ]}
-        color="blue"
-        lineWidth={2}
+        color="#66bbff"
+        lineWidth={4}
       />
       <Text
-        position={[0, 0, 1.4]}
-        fontSize={0.15}
-        color="blue"
+        position={[0, 0, 1.5]}
+        fontSize={0.25}
+        color="#66bbff"
         anchorX="center"
         anchorY="middle"
+        outlineWidth={0.02}
+        outlineColor="#000000"
       >
         Z
       </Text>
 
-      {/* State labels at poles */}
+      {/* State labels at poles with enhanced visibility and glow */}
       <Text
-        position={[0, 0, 1.2]}
-        fontSize={0.12}
-        color="white"
+        position={[0, 0, 1.35]}
+        fontSize={0.22}
+        color="#ffee66"
         anchorX="center"
         anchorY="middle"
+        outlineWidth={0.03}
+        outlineColor="#000000"
       >
         |0⟩
       </Text>
       <Text
-        position={[0, 0, -1.2]}
-        fontSize={0.12}
-        color="white"
+        position={[0, 0, -1.35]}
+        fontSize={0.22}
+        color="#ffee66"
         anchorX="center"
         anchorY="middle"
+        outlineWidth={0.03}
+        outlineColor="#000000"
       >
         |1⟩
       </Text>
@@ -150,7 +168,6 @@ function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; 
   const directionRef = useRef(new THREE.Vector3());
   const colorRef = useRef(new THREE.Color());
   const grayColor = useRef(new THREE.Color(0x808080));
-  const blueColor = useRef(new THREE.Color(0x00bfff));
   
   // Update targets when props change
   useEffect(() => {
@@ -184,15 +201,16 @@ function StateVector({ x, y, z, coherence }: { x: number; y: number; z: number; 
         const visualLength = length * currentCoherence;
         arrowRef.current.setLength(
           visualLength,
-          visualLength * 0.2,
-          visualLength * 0.1
+          visualLength * 0.25,
+          visualLength * 0.15
         );
         
-        // Color based on coherence: bright blue (high) → gray (low)
+        // Enhanced color based on coherence: bright cyan (high) → gray (low)
         // Reuse color object to avoid allocations
+        const brightCyan = new THREE.Color(0x00ffff);
         colorRef.current.lerpColors(
           grayColor.current,
-          blueColor.current,
+          brightCyan,
           currentCoherence
         );
         arrowRef.current.setColor(colorRef.current);
@@ -247,19 +265,20 @@ function FPSMonitor({ onFPSUpdate }: { onFPSUpdate: (fps: number) => void }) {
 }
 
 /**
- * Scene setup with lighting and camera controls
+ * Scene setup with enhanced lighting and camera controls with drag support
  */
 function SceneLighting({ onResetView }: { onResetView: (reset: () => void) => void }) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   
-  // Default camera position
-  const defaultPosition = new THREE.Vector3(2.5, 2.5, 2.5);
+  // Default camera position - front-angled view to see X, Y, Z axes clearly
+  // Position gives a 3/4 view showing the equatorial plane and all axes
+  const defaultPosition = new THREE.Vector3(3, 2, 3);
   const defaultTarget = new THREE.Vector3(0, 0, 0);
   
-  // Reset view function
+  // Reset view function with smooth animation
   const resetView = () => {
-    if (controlsRef.current) {
+    if (controlsRef.current && camera) {
       // Smoothly animate camera back to default position
       camera.position.copy(defaultPosition);
       controlsRef.current.target.copy(defaultTarget);
@@ -270,20 +289,28 @@ function SceneLighting({ onResetView }: { onResetView: (reset: () => void) => vo
   // Expose reset function to parent
   useEffect(() => {
     onResetView(resetView);
-  }, []);
+  }, [onResetView]);
   
   return (
     <>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[5, 5, 5]} intensity={0.8} />
-      <directionalLight position={[-5, -5, -5]} intensity={0.3} />
+      {/* Enhanced lighting for better depth perception and visibility */}
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[5, 5, 5]} intensity={1.2} color="#ffffff" />
+      <directionalLight position={[-5, -5, -5]} intensity={0.6} color="#aaddff" />
+      <pointLight position={[0, 0, 0]} intensity={0.5} color="#ffee88" />
+      <pointLight position={[3, 3, 3]} intensity={0.4} color="#88ccff" />
       
-      {/* Orbit controls for mouse/touch interaction */}
+      {/* Orbit controls with drag enabled */}
       <OrbitControls
         ref={controlsRef}
         enablePan={true}
         enableZoom={true}
         enableRotate={true}
+        enableDamping={true}
+        dampingFactor={0.05}
+        rotateSpeed={0.8}
+        zoomSpeed={0.8}
+        panSpeed={0.5}
         minDistance={1.5}
         maxDistance={10}
       />
@@ -336,73 +363,112 @@ export const BlochSphereRenderer: React.FC<BlochSphereRendererProps> = ({
   const [resetViewFn, setResetViewFn] = useState<(() => void) | null>(null);
   const [fps, setFps] = useState<number>(60);
   
+  // Use useCallback to prevent unnecessary re-renders
+  const handleResetView = React.useCallback((resetFn: () => void) => {
+    setResetViewFn(() => resetFn);
+  }, []);
+  
   return (
     <div style={{ width: '100%', height: '100%', minHeight: '400px', position: 'relative' }}>
       <Canvas
         camera={{
-          position: [2.5, 2.5, 2.5],
+          position: [3, 2, 3],
           fov: 50,
         }}
         // Performance optimizations
         dpr={[1, 2]} // Limit pixel ratio to avoid excessive resolution
         performance={{ min: 0.5 }} // Allow frame rate to drop to maintain responsiveness
       >
-        <SceneLighting onResetView={setResetViewFn} />
+        <SceneLighting onResetView={handleResetView} />
         <BlochSphere />
         <StateVector x={x} y={y} z={z} coherence={coherence} />
         <FPSMonitor onFPSUpdate={setFps} />
       </Canvas>
       
-      {/* FPS display */}
+      {/* FPS display - enhanced styling */}
       <div
         style={{
           position: 'absolute',
-          top: '10px',
-          left: '10px',
-          padding: '8px 12px',
-          backgroundColor: fps >= 30 ? 'rgba(0, 128, 0, 0.8)' : 'rgba(255, 165, 0, 0.8)',
+          top: '12px',
+          left: '12px',
+          padding: '10px 16px',
+          background: fps >= 30 
+            ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.95), rgba(22, 163, 74, 0.95))' 
+            : 'linear-gradient(135deg, rgba(251, 146, 60, 0.95), rgba(249, 115, 22, 0.95))',
           color: 'white',
-          borderRadius: '4px',
-          fontSize: '14px',
-          fontWeight: '500',
+          borderRadius: '8px',
+          fontSize: '13px',
+          fontWeight: '600',
           fontFamily: 'monospace',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
           zIndex: 10,
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          backdropFilter: 'blur(4px)',
         }}
         title="Frames per second - target is 30+ FPS"
       >
-        FPS: {fps}
+         FPS: {fps}
       </div>
       
-      {/* Reset view button */}
+      {/* Reset view button - styled like reference image */}
       <button
         onClick={() => resetViewFn?.()}
         style={{
           position: 'absolute',
-          top: '10px',
-          right: '10px',
+          bottom: '12px',
+          right: '12px',
           padding: '8px 16px',
-          backgroundColor: '#4a90e2',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
+          background: 'rgba(255, 255, 255, 0.9)',
+          color: '#333',
+          border: '2px solid #ddd',
+          borderRadius: '6px',
           cursor: 'pointer',
-          fontSize: '14px',
-          fontWeight: '500',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-          transition: 'background-color 0.2s',
+          fontSize: '13px',
+          fontWeight: '600',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+          transition: 'all 0.2s ease',
           zIndex: 10,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = '#357abd';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 1)';
+          e.currentTarget.style.transform = 'translateY(-1px)';
+          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = '#4a90e2';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)';
+          e.currentTarget.style.transform = 'translateY(0)';
+          e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.15)';
         }}
         title="Reset camera to default view"
       >
+        <span style={{ fontSize: '14px' }}>🔄</span>
         Reset View
       </button>
+      
+      {/* Drag instruction tooltip - moved to top */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '12px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          padding: '6px 14px',
+          background: 'rgba(255, 255, 255, 0.95)',
+          color: '#555',
+          borderRadius: '6px',
+          fontSize: '11px',
+          fontWeight: '500',
+          boxShadow: '0 2px 6px rgba(0, 0, 0, 0.15)',
+          zIndex: 10,
+          border: '1px solid rgba(0, 0, 0, 0.1)',
+          pointerEvents: 'none',
+        }}
+      >
+        🖱️ Drag to rotate • Scroll to zoom
+      </div>
     </div>
   );
 };

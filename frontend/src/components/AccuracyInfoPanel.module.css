@@ -324,3 +324,97 @@
 .content::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
 }
+
+/* Equation Box Styles */
+.equationBox {
+  background-color: rgba(102, 126, 234, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.equationBox h4 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  color: #667eea;
+  font-size: 17px;
+}
+
+.equation {
+  background-color: rgba(0, 0, 0, 0.4);
+  border-left: 4px solid #667eea;
+  padding: 16px 20px;
+  margin: 12px 0;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 18px;
+  color: #e0e0ff;
+  border-radius: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.explanation {
+  margin: 12px 0;
+  padding: 12px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  font-style: italic;
+}
+
+.details {
+  margin: 12px 0;
+  padding-left: 20px;
+  list-style-type: disc;
+}
+
+.details li {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.details li strong {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.stateGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .stateGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stateItem {
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stateItem .equation {
+  background-color: transparent;
+  border: none;
+  padding: 8px 0;
+  margin: 0;
+  font-size: 16px;
+}
+
+.stateDesc {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+}

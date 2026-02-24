@@ -160,10 +160,30 @@ export function NoiseControlPanel({
           position="right"
           maxWidth={350}
         >
-          <label htmlFor="t1-slider" className={styles.parameterLabel}>
+          <div className={styles.parameterHeader}>
             <span className={styles.parameterName}>T₁ Relaxation Time</span>
-            <span className={styles.parameterValue}>{T1.toFixed(1)} μs</span>
-          </label>
+            <div className={styles.inlineControls}>
+              <button
+                className={styles.decrementButton}
+                onClick={() => handleT1Change(T1 - 50)}
+                disabled={disabled || T1 <= PARAM_RANGES.T1.min}
+                aria-label="Decrease T1"
+                title="Decrease T1 by 50 μs"
+              >
+                −
+              </button>
+              <span className={styles.parameterValue}>{T1.toFixed(1)} μs</span>
+              <button
+                className={styles.incrementButton}
+                onClick={() => handleT1Change(T1 + 50)}
+                disabled={disabled || T1 >= PARAM_RANGES.T1.max}
+                aria-label="Increase T1"
+                title="Increase T1 by 50 μs"
+              >
+                +
+              </button>
+            </div>
+          </div>
         </Tooltip>
         <input
           id="t1-slider"
@@ -207,10 +227,30 @@ export function NoiseControlPanel({
           position="right"
           maxWidth={350}
         >
-          <label htmlFor="t2-slider" className={styles.parameterLabel}>
+          <div className={styles.parameterHeader}>
             <span className={styles.parameterName}>T₂ Dephasing Time</span>
-            <span className={styles.parameterValue}>{T2.toFixed(1)} μs</span>
-          </label>
+            <div className={styles.inlineControls}>
+              <button
+                className={styles.decrementButton}
+                onClick={() => handleT2Change(T2 - 50)}
+                disabled={disabled || T2 <= PARAM_RANGES.T2.min}
+                aria-label="Decrease T2"
+                title="Decrease T2 by 50 μs"
+              >
+                −
+              </button>
+              <span className={styles.parameterValue}>{T2.toFixed(1)} μs</span>
+              <button
+                className={styles.incrementButton}
+                onClick={() => handleT2Change(T2 + 50)}
+                disabled={disabled || T2 >= Math.min(PARAM_RANGES.T2.max, 2 * T1)}
+                aria-label="Increase T2"
+                title="Increase T2 by 50 μs"
+              >
+                +
+              </button>
+            </div>
+          </div>
         </Tooltip>
         <input
           id="t2-slider"
@@ -254,10 +294,30 @@ export function NoiseControlPanel({
           position="right"
           maxWidth={350}
         >
-          <label htmlFor="depolarizing-slider" className={styles.parameterLabel}>
+          <div className={styles.parameterHeader}>
             <span className={styles.parameterName}>Depolarizing Rate</span>
-            <span className={styles.parameterValue}>{(depolarizingRate * 100).toFixed(2)}%</span>
-          </label>
+            <div className={styles.inlineControls}>
+              <button
+                className={styles.decrementButton}
+                onClick={() => handleDepolarizingRateChange(depolarizingRate - 0.01)}
+                disabled={disabled || depolarizingRate <= PARAM_RANGES.depolarizingRate.min}
+                aria-label="Decrease depolarizing rate"
+                title="Decrease by 1%"
+              >
+                −
+              </button>
+              <span className={styles.parameterValue}>{(depolarizingRate * 100).toFixed(2)}%</span>
+              <button
+                className={styles.incrementButton}
+                onClick={() => handleDepolarizingRateChange(depolarizingRate + 0.01)}
+                disabled={disabled || depolarizingRate >= PARAM_RANGES.depolarizingRate.max}
+                aria-label="Increase depolarizing rate"
+                title="Increase by 1%"
+              >
+                +
+              </button>
+            </div>
+          </div>
         </Tooltip>
         <input
           id="depolarizing-slider"
@@ -301,10 +361,30 @@ export function NoiseControlPanel({
           position="right"
           maxWidth={350}
         >
-          <label htmlFor="readout-slider" className={styles.parameterLabel}>
+          <div className={styles.parameterHeader}>
             <span className={styles.parameterName}>Readout Error</span>
-            <span className={styles.parameterValue}>{(readoutError * 100).toFixed(2)}%</span>
-          </label>
+            <div className={styles.inlineControls}>
+              <button
+                className={styles.decrementButton}
+                onClick={() => handleReadoutErrorChange(readoutError - 0.02)}
+                disabled={disabled || readoutError <= PARAM_RANGES.readoutError.min}
+                aria-label="Decrease readout error"
+                title="Decrease by 2%"
+              >
+                −
+              </button>
+              <span className={styles.parameterValue}>{(readoutError * 100).toFixed(2)}%</span>
+              <button
+                className={styles.incrementButton}
+                onClick={() => handleReadoutErrorChange(readoutError + 0.02)}
+                disabled={disabled || readoutError >= PARAM_RANGES.readoutError.max}
+                aria-label="Increase readout error"
+                title="Increase by 2%"
+              >
+                +
+              </button>
+            </div>
+          </div>
         </Tooltip>
         <input
           id="readout-slider"

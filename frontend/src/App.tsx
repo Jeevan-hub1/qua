@@ -7,7 +7,7 @@ import { NoiseControlPanel } from './components/NoiseControlPanel';
 import { SimulationControls } from './components/SimulationControls';
 import { ClassicalComparisonPanel } from './components/ClassicalComparisonPanel';
 import { DemoMode } from './components/DemoMode';
-import AccuracyInfoPanel from './components/AccuracyInfoPanel';
+import AccuracyInfoPanel from './components/QuantumInfoPanel';
 import { initializeState, evolveState, exportConfiguration, importConfiguration } from './services/api';
 import {
   saveNoiseParams,
@@ -77,6 +77,11 @@ function App() {
     finalCoherence: 0,
     stateType: '|+⟩'
   });
+  
+  // Resizable panel state
+  const [rightPanelWidth, setRightPanelWidth] = useState(300);
+  const [isResizing, setIsResizing] = useState(false);
+  const resizeRef = useRef<HTMLDivElement>(null);
 
   // Use ref to track latest state for the interval callback
   const quantumStateRef = useRef(quantumState);
@@ -110,6 +115,41 @@ function App() {
   useEffect(() => {
     saveInitialState(initialState);
   }, [initialState]);
+  
+  // Handle panel resize
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing) return;
+      
+      const container = resizeRef.current?.parentElement;
+      if (!container) return;
+      
+      const containerRect = container.getBoundingClientRect();
+      const newWidth = containerRect.right - e.clientX;
+      
+      // Constrain width between 250px and 500px
+      const constrainedWidth = Math.max(250, Math.min(500, newWidth));
+      setRightPanelWidth(constrainedWidth);
+    };
+    
+    const handleMouseUp = () => {
+      setIsResizing(false);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    
+    if (isResizing) {
+      document.body.style.cursor = 'ew-resize';
+      document.body.style.userSelect = 'none';
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+    }
+    
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isResizing]);
 
   // Keeping the initial state definitions for reference
   const _initialState: SimulatorState = {
@@ -419,17 +459,17 @@ function App() {
           <button 
             className={styles.infoButton}
             onClick={() => setShowAccuracyInfo(true)}
-            aria-label="About accuracy and limitations"
-            title="Learn about Q-FRAG's accuracy and when to use production simulators"
+            aria-label="About Q-FRAG information"
+            title="Learn about quantum mechanics, equations, and Q-FRAG's capabilities"
           >
-            ℹ️ Accuracy Info
+             Info
           </button>
           <button 
             className={styles.demoButton}
             onClick={handleToggleDemoMode}
             aria-label={isDemoMode ? 'Exit demo mode' : 'Start demo mode'}
           >
-            {isDemoMode ? '🎬 Exit Demo' : '🎬 Start Demo'}
+            {isDemoMode ? 'Exit Demo' : 'Start Demo'}
           </button>
           <button 
             className={styles.exportButton}
@@ -437,7 +477,7 @@ function App() {
             aria-label="Export configuration"
             title="Export current configuration to JSON file"
           >
-            💾 Export Config
+            Export Config
           </button>
           <label className={styles.importButton}>
             <input
@@ -447,7 +487,7 @@ function App() {
               style={{ display: 'none' }}
               aria-label="Import configuration"
             />
-            <span title="Import configuration from JSON file">📂 Import Config</span>
+            <span title="Import configuration from JSON file">   Import Config</span>
           </label>
         </div>
       </header>
@@ -511,7 +551,18 @@ function App() {
         </section>
 
         {/* Right Panel - Information & Classical Comparison */}
-        <aside className={styles.rightPanel}>
+        <aside 
+          className={styles.rightPanel} 
+          style={{ width: `${rightPanelWidth}px` }}
+          ref={resizeRef}
+        >
+          <div 
+            className={styles.resizeHandle}
+            onMouseDown={() => setIsResizing(true)}
+            title="Drag to resize panel"
+          >
+            <div className={styles.resizeIndicator}>⋮</div>
+          </div>
           <h2 className={styles.panelTitle}>Quantum State Info</h2>
           <div className={styles.stateInfo}>
             <div className={styles.infoRow}>

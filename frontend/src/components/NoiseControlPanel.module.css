@@ -28,6 +28,71 @@
   gap: 0.5rem;
 }
 
+.parameterHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.inlineControls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.buttonContainer {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.decrementButton,
+.incrementButton {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 6px;
+  border: 2px solid rgba(100, 150, 255, 0.4);
+  background: linear-gradient(135deg, rgba(100, 150, 255, 0.2), rgba(80, 130, 235, 0.2));
+  color: rgba(150, 200, 255, 1);
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.decrementButton:hover:not(:disabled),
+.incrementButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(100, 150, 255, 0.4), rgba(80, 130, 235, 0.4));
+  border-color: rgba(100, 150, 255, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(100, 150, 255, 0.4);
+}
+
+.decrementButton:active:not(:disabled),
+.incrementButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.decrementButton:disabled,
+.incrementButton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: rgba(100, 150, 255, 0.2);
+}
+
+.sliderContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .parameterLabel {
   display: flex;
   justify-content: space-between;
@@ -40,6 +105,9 @@
 .parameterName {
   font-family: 'Courier New', monospace;
   color: rgba(224, 224, 255, 0.9);
+  font-size: 0.95rem;
+  font-weight: 500;
+  flex: 1;
 }
 
 .parameterValue {
@@ -47,11 +115,12 @@
   font-weight: 600;
   color: rgba(150, 200, 255, 1);
   background: rgba(100, 100, 255, 0.2);
-  padding: 0.25rem 0.75rem;
-  border-radius: 4px;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
   border: 1px solid rgba(100, 100, 255, 0.3);
-  min-width: 80px;
+  min-width: 90px;
   text-align: center;
+  font-size: 0.95rem;
 }
 
 .slider {

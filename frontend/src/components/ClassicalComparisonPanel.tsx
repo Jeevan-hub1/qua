@@ -49,6 +49,17 @@ export function ClassicalComparisonPanel({
   
   // Check if quantum state is in superposition
   const inSuperposition = useMemo(() => isInSuperposition(quantumState), [quantumState]);
+  
+  // Calculate Bloch coordinates for mini visualization
+  const blochCoords = useMemo(() => {
+    const alpha = quantumState.alpha;
+    const beta = quantumState.beta;
+    const x = 2 * (alpha.real * beta.real + alpha.imag * beta.imag);
+    const y = 2 * (alpha.imag * beta.real - alpha.real * beta.imag);
+    const z = alpha.real * alpha.real + alpha.imag * alpha.imag - 
+              beta.real * beta.real - beta.imag * beta.imag;
+    return { x, y, z };
+  }, [quantumState]);
 
   if (!enabled) {
     return null;
@@ -56,12 +67,12 @@ export function ClassicalComparisonPanel({
 
   return (
     <div className={styles.container}>
-      <h3 className={styles.title}>Classical vs Quantum</h3>
+      <h3 className={styles.title}>⚛️ Classical vs Quantum</h3>
       
       <div className={styles.comparisonGrid}>
         {/* Classical Bit Display */}
         <div className={styles.classicalSection}>
-          <h4 className={styles.sectionTitle}>Classical Bit</h4>
+          <h4 className={styles.sectionTitle}>🔵 Classical Bit</h4>
           
           <div className={styles.bitDisplay}>
             <div className={styles.bitValue}>{classicalBit}</div>
@@ -89,12 +100,16 @@ export function ClassicalComparisonPanel({
               <span className={styles.propertyIcon}>❌</span>
               <span>No superposition</span>
             </div>
+            <div className={styles.propertyItem}>
+              <span className={styles.propertyIcon}>📊</span>
+              <span>Deterministic measurement</span>
+            </div>
           </div>
         </div>
 
         {/* Quantum State Display */}
         <div className={styles.quantumSection}>
-          <h4 className={styles.sectionTitle}>Quantum State</h4>
+          <h4 className={styles.sectionTitle}>🌀 Quantum State</h4>
           
           <div className={styles.stateDisplay}>
             <div className={styles.stateVisualization}>
@@ -105,13 +120,32 @@ export function ClassicalComparisonPanel({
                     className={styles.statePoint}
                     style={{
                       opacity: quantumState.coherence,
-                      transform: `scale(${0.5 + quantumState.coherence * 0.5})`
+                      transform: `scale(${0.5 + quantumState.coherence * 0.5})`,
+                      background: quantumState.coherence > 0.7 
+                        ? 'rgba(120, 255, 120, 1)' 
+                        : quantumState.coherence > 0.3 
+                        ? 'rgba(255, 200, 100, 1)' 
+                        : 'rgba(255, 100, 100, 1)'
                     }}
                   />
                 </div>
               </div>
               <div className={styles.stateLabel}>
-                {inSuperposition ? 'Superposition' : `Basis State |${classicalBit}⟩`}
+                {inSuperposition ? '🌊 Superposition' : `📍 Basis State |${classicalBit}⟩`}
+              </div>
+              <div className={styles.stateCoords}>
+                <div className={styles.coordItem}>
+                  <span className={styles.coordLabel}>x:</span>
+                  <span className={styles.coordValue}>{blochCoords.x.toFixed(3)}</span>
+                </div>
+                <div className={styles.coordItem}>
+                  <span className={styles.coordLabel}>y:</span>
+                  <span className={styles.coordValue}>{blochCoords.y.toFixed(3)}</span>
+                </div>
+                <div className={styles.coordItem}>
+                  <span className={styles.coordLabel}>z:</span>
+                  <span className={styles.coordValue}>{blochCoords.z.toFixed(3)}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -125,7 +159,8 @@ export function ClassicalComparisonPanel({
                        quantumState.coherence > 0.3 ? '#fbbf24' : '#ef4444'
               }}
             >
-              {quantumState.coherence > 0.7 ? '✓' : '⚠'}
+              {quantumState.coherence > 0.7 ? '✓' : 
+               quantumState.coherence > 0.3 ? '⚠' : '✗'}
             </div>
             <div className={styles.stabilityText}>
               <strong>
@@ -153,19 +188,24 @@ export function ClassicalComparisonPanel({
                 {inSuperposition ? 'In superposition' : 'No superposition'}
               </span>
             </div>
+            <div className={styles.propertyItem}>
+              <span className={styles.propertyIcon}>🎲</span>
+              <span>Probabilistic measurement</span>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Key Difference Explanation */}
       <div className={styles.explanationBox}>
-        <h4 className={styles.explanationTitle}>Why Quantum States Are Fragile</h4>
+        <h4 className={styles.explanationTitle}>💡 Why Quantum States Are Fragile</h4>
         <p className={styles.explanationText}>
           Classical bits occupy only two discrete states (0 or 1) and are inherently stable. 
           Quantum states exist in continuous superposition and are extremely sensitive to 
-          environmental interactions. Any coupling to the environment causes decoherence, 
+          environmental interactions. Any coupling to the environment causes <strong>decoherence</strong>, 
           destroying the quantum information. This fundamental fragility is why quantum 
-          computers require extreme isolation.
+          computers require extreme isolation (ultra-cold temperatures, vacuum chambers, 
+          electromagnetic shielding).
         </p>
       </div>
     </div>
